@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cougar Closer</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #0B1B2B;
+      color: #F2F4F7;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+    header { text-align: center; padding: 18px 10px 0; }
+    h1 { margin: 0; font-size: 2rem; letter-spacing: 3px; }
+    h1 span { color: #5AB0FF; }
+    .tagline { opacity: 0.8; margin: 4px 0 0; }
+    .wrap {
+      display: flex; flex-wrap: wrap; gap: 20px;
+      justify-content: center; padding: 18px;
+      max-width: 1000px; margin: 0 auto;
+    }
+    .panel {
+      background-color: #132A40;
+      border: 1px solid #24496B;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h3 { margin: 0 0 10px; font-size: 1rem; letter-spacing: 1px; color: #5AB0FF; }
+
+    /* Strike zone */
+    .zone-panel { width: 330px; text-align: center; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 54px);
+      grid-template-rows: repeat(5, 54px);
+      gap: 4px;
+      justify-content: center;
+      margin: 10px 0;
+    }
+    .cell {
+      background-color: #1A3550;
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.15s;
+    }
+    .cell.strike { background-color: #2B5C88; }
+    .cell.hot { background-color: #A33A3A; }
+    .cell:hover { outline: 3px solid #FFD100; }
+    .ball {
+      position: absolute; inset: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 12px #FFFFFF;
+      animation: incoming 0.35s ease-out;
+    }
+    @keyframes incoming {
+      from { transform: scale(0.2); opacity: 0.3; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .pitch-buttons { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .pitch-btn {
+      background-color: #1A3550; color: #F2F4F7;
+      border: 1px solid #5AB0FF; border-radius: 20px;
+      padding: 7px 12px; cursor: pointer; font-size: 0.9rem;
+    }
+    .pitch-btn.active { background-color: #FFD100; color: #0B1B2B; border-color: #FFD100; font-weight: bold; }
+    .small { font-size: 0.85rem; opacity: 0.8; }
+    label { cursor: pointer; }
+
+    /* Game info */
+    .info-panel { width: 330px; }
+    .scorebug {
+      display: flex; justify-content: space-between;
+      background: #0B1B2B; border-radius: 8px;
+      padding: 10px 14px; font-family: "Courier New", monospace; font-size: 1.1rem;
+    }
+    .scorebug b { color: #FFD100; }
+    .row { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+    .diamond { position: relative; width: 110px; height: 110px; flex: none; }
+    .base {
+      position: absolute; width: 22px; height: 22px;
+      background: #1A3550; border: 2px solid #5AB0FF;
+      transform: rotate(45deg);
+    }
+    .base.on { background: #FFD100; border-color: #FFD100; }
+    .base.b1 { right: 6px; top: 44px; }
+    .base.b2 { left: 44px; top: 6px; }
+    .base.b3 { left: 6px; top: 44px; }
+    .home { left: 46px; bottom: 4px; width: 18px; height: 18px; background: #F2F4F7; border-color: #F2F4F7; }
+    .count div { margin: 4px 0; font-family: "Courier New", monospace; }
+    .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #1A3550; margin-left: 4px; }
+    .dot.b { background: #4ADE80; }
+    .dot.s { background: #FFD100; }
+    .dot.o { background: #F87171; }
+    .batter { background: #0B1B2B; border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+    .bar { height: 8px; background: #1A3550; border-radius: 4px; margin: 3px 0 8px; }
+    .bar div { height: 100%; border-radius: 4px; background: #5AB0FF; }
+    .bar.stamina div { background: #4ADE80; }
+    .log {
+      height: 160px; overflow-y: auto; margin-top: 12px;
+      background: #0B1B2B; border-radius: 8px; padding: 8px 10px; font-size: 0.9rem;
+    }
+    .log p { margin: 0 0 6px; }
+    .log p:first-child { color: #FFD100; }
+
+    /* Game over popup */
+    #overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      align-items: center; justify-content: center;
+    }
+    #overlay .box {
+      background: #132A40; border: 2px solid #5AB0FF; border-radius: 14px;
+      padding: 30px; text-align: center; max-width: 340px;
+    }
+    #overlay h2 { margin-top: 0; }
+    .big-btn {
+      background: #FFD100; color: #0B1B2B; border: none;
+      padding: 12px 26px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer;
+    }
+    footer { text-align: center; padding: 10px 0 30px; }
+    footer a { color: #5AB0FF; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>COUGAR <span>CLOSER</span></h1>
+    <p class="tagline">Bottom of the 9th. BYU leads by 2. Get three outs.</p>
+  </header>
+
+  <div class="wrap">
+
+    <!-- LEFT: strike zone -->
+    <div class="panel zone-panel">
+      <h3>1. PICK A PITCH (or press 1–4)</h3>
+      <div class="pitch-buttons" id="pitchButtons"></div>
+      <h3 style="margin-top:14px;">2. CLICK WHERE TO THROW IT</h3>
+      <div class="grid" id="grid"></div>
+      <div class="small">Lighter squares are strikes. Darker edges are balls, but batters may chase them.</div>
+      <p class="small">
+        <label><input type="checkbox" id="scoutToggle" checked> Show scouting report (red = batter's hot zone)</label>
+      </p>
+    </div>
+
+    <!-- RIGHT: game situation -->
+    <div class="panel info-panel">
+      <div class="scorebug">
+        <span>BYU <b>4</b></span>
+        <span>VISITORS <b id="visScore">2</b></span>
+        <span>&#9660; 9th</span>
+      </div>
+
+      <div class="row">
+        <div class="diamond">
+          <div class="base b2" id="base2"></div>
+          <div class="base b3" id="base3"></div>
+          <div class="base b1" id="base1"></div>
+          <div class="base home"></div>
+        </div>
+        <div class="count">
+          <div>BALLS&nbsp;&nbsp; <span id="balls"></span></div>
+          <div>STRIKES <span id="strikes"></span></div>
+          <div>OUTS&nbsp;&nbsp;&nbsp; <span id="outs"></span></div>
+        </div>
+      </div>
+
+      <div class="batter">
+        <div><b id="batterName"></b> <span class="small" id="batterNum"></span></div>
+        <div class="small">Power</div>
+        <div class="bar"><div id="powerBar"></div></div>
+        <div class="small">Plate discipline</div>
+        <div class="bar"><div id="eyeBar"></div></div>
+        <div class="small">Your arm (stamina) · <span id="pitchCount">0</span> pitches</div>
+        <div class="bar stamina"><div id="staminaBar"></div></div>
+      </div>
+
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="small">Tip: Throwing the same pitch twice in a row makes it easier to hit. A changeup after a fastball fools hitters.</span>
+    <br><br>
+    <a href="scrapbook.html">&#8592; Back to the Scrapbook</a>
+  </footer>
+
+  <!-- Game over popup -->
+  <div id="overlay">
+    <div class="box">
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <p class="small" id="endBest"></p>
+      <button class="big-btn" id="againBtn">Pitch Again</button>
+    </div>
+  </div>
+
+<script>
+  // ---------- Data ----------
+  const PITCHES = {
+    Fastball:  { speed: "94 mph", contact: 0,     chase: 0 },
+    Curveball: { speed: "77 mph", contact: -0.08, chase: 0.12 },
+    Changeup:  { speed: "84 mph", contact: -0.05, chase: 0.08 },
+    Slider:    { speed: "86 mph", contact: -0.06, chase: 0.10 }
+  };
+  const PITCH_NAMES = Object.keys(PITCHES);
+  const LINEUP = ["Rivera", "Thompson", "Okafor", "Nakamura", "Delgado", "Fischer", "Brooks", "Castillo", "Hansen"];
+  const OUT_TYPES = ["grounds out to short", "flies out to center", "lines out to second",
+                     "pops up to the catcher", "grounds out to first", "flies out to right"];
+  const LEAD = 2;
+
+  let game;
+
+  // ---------- Helpers ----------
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (arr) => arr[rand(arr.length)];
+  const isStrikeCell = (i) => {
+    const r = Math.floor(i / 5), c = i % 5;
+    return r >= 1 && r <= 3 && c >= 1 && c <= 3;
+  };
+
+  // ---------- Build the screen ----------
+  const grid = document.getElementById("grid");
+  for (let i = 0; i < 25; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell" + (isStrikeCell(i) ? " strike" : "");
+    cell.addEventListener("click", () => throwPitch(i));
+    grid.appendChild(cell);
+  }
+
+  const btnBox = document.getElementById("pitchButtons");
+  PITCH_NAMES.forEach((name, i) => {
+    const b = document.createElement("button");
+    b.className = "pitch-btn";
+    b.textContent = `${i + 1}. ${name}`;
+    b.addEventListener("click", () => selectPitch(name));
+    btnBox.appendChild(b);
+  });
+
+  // ---------- Game setup ----------
+  function newGame() {
+    game = {
+      lineupSpot: 0, balls: 0, strikes: 0, outs: 0, runs: 0,
+      bases: [false, false, false], pitchCount: 0, strikeouts: 0,
+      lastPitch: null, selected: "Fastball", over: false, batter: null
+    };
+    document.getElementById("log").innerHTML = "";
+    document.getElementById("overlay").style.display = "none";
+    nextBatter();
+    log("Bottom of the 9th. BYU leads 4–2. Get three outs to earn the save!");
+    render();
+  }
+
+  function nextBatter() {
+    const name = LINEUP[game.lineupSpot % LINEUP.length];
+    game.lineupSpot++;
+    // hot zone = a random 2x2 block inside the strike zone
+    const r = 1 + rand(2), c = 1 + rand(2);
+    game.batter = {
+      name,
+      spot: ((game.lineupSpot - 1) % 9) + 1,
+      power: 0.2 + Math.random() * 0.6,
+      discipline: 0.2 + Math.random() * 0.6,
+      hot: [r * 5 + c, r * 5 + c + 1, (r + 1) * 5 + c, (r + 1) * 5 + c + 1]
+    };
+    game.balls = 0;
+    game.strikes = 0;
+    game.lastPitch = null;
+    if (game.lineupSpot > 1) log(`Now batting: ${name}`);
+  }
+
+  function selectPitch(name) {
+    game.selected = name;
+    render();
+  }
+
+  // ---------- Throwing a pitch ----------
+  function throwPitch(aim) {
+    if (game.over) return;
+    game.pitchCount++;
+
+    // a tired arm misses its spot more often
+    const fatigue = Math.min(game.pitchCount * 0.012, 0.35);
+    let spot = aim;
+    if (Math.random() < 0.08 + fatigue) {
+      let r = Math.floor(aim / 5) + rand(3) - 1;
+      let c = (aim % 5) + rand(3) - 1;
+      r = Math.max(0, Math.min(4, r));
+      c = Math.max(0, Math.min(4, c));
+      spot = r * 5 + c;
+    }
+
+    const b = game.batter;
+    const p = PITCHES[game.selected];
+    const inZone = isStrikeCell(spot);
+    const hot = b.hot.includes(spot);
+    const repeat = game.lastPitch === game.selected;
+    const fooled = game.lastPitch === "Fastball" && game.selected === "Changeup";
+    const twoStrikes = game.strikes === 2;
+
+    showBall(spot);
+
+    // does the batter swing?
+    const swingChance = inZone
+      ? 0.7 + (twoStrikes ? 0.2 : 0)
+      : (1 - b.discipline) * 0.45 + p.chase + (twoStrikes ? 0.15 : 0);
+
+    let result;
+    if (Math.random() < swingChance) {
+      // does he make contact?
+      const contact = (inZone ? 0.78 : 0.45) + (hot ? 0.12 : 0) + p.contact
+                      + (repeat ? 0.1 : 0) - (fooled ? 0.15 : 0);
+      if (Math.random() < contact) {
+        // how hard is it hit?
+        const q = Math.random() + (hot ? 0.2 : 0) + b.power * 0.3
+                  - (inZone ? 0 : 0.25) + (repeat ? 0.08 : 0);
+        if (q < 0.4) result = "foul";
+        else if (q < 0.92) result = "out";
+        else if (q < 1.08) result = "single";
+        else if (q < 1.22) result = "double";
+        else result = "homer";
+      } else {
+        result = "whiff";
+      }
+    } else {
+      result = inZone ? "called" : "ball";
+    }
+
+    const missed = spot !== aim ? " (missed your spot)" : "";
+    game.lastPitch = game.selected;
+    resolve(result, `${game.selected}, ${p.speed}${missed}`);
+    render();
+  }
+
+  function resolve(result, pitchText) {
+    const name = game.batter.name;
+    switch (result) {
+      case "ball":
+        game.balls++;
+        if (game.balls === 4) {
+          log(`${pitchText}: ball four. ${name} walks.`);
+          walk();
+          if (!checkBlown()) nextBatter();
+        } else {
+          log(`${pitchText}: ball ${game.balls}.`);
+        }
+        break;
+      case "called":
+      case "whiff":
+        game.strikes++;
+        if (game.strikes === 3) {
+          game.strikeouts++;
+          log(`${pitchText}: ${result === "called" ? "called strike three" : "swinging strike three"}! ${name} K's.`);
+          addOut();
+        } else {
+          log(`${pitchText}: ${result === "called" ? "called strike" : "swing and a miss"}.`);
+        }
+        break;
+      case "foul":
+        if (game.strikes < 2) game.strikes++;
+        log(`${pitchText}: fouled back.`);
+        break;
+      case "out":
+        log(`${pitchText}: ${name} ${pick(OUT_TYPES)}.`);
+        addOut();
+        break;
+      case "single":
+        log(`${pitchText}: ${name} lines a single!`);
+        hit(1);
+        break;
+      case "double":
+        log(`${pitchText}: ${name} rips a double into the gap!`);
+        hit(2);
+        break;
+      case "homer":
+        log(`${pitchText}: ${name} crushes it... GONE!`);
+        hit(4);
+        break;
+    }
+  }
+
+  function addOut() {
+    game.outs++;
+    if (game.outs === 3) endGame(true);
+    else nextBatter();
+  }
+
+  function walk() {
+    // force runners only when the base behind them is taken
+    if (game.bases[0]) {
+      if (game.bases[1]) {
+        if (game.bases[2]) score(1);
+        game.bases[2] = true;
+      }
+      game.bases[1] = true;
+    }
+    game.bases[0] = true;
+  }
+
+  function hit(basesGained) {
+    const newBases = [false, false, false];
+    let runs = 0;
+    for (let i = 2; i >= 0; i--) {
+      if (game.bases[i]) {
+        const to = i + basesGained;
+        if (to >= 3) runs++;
+        else newBases[to] = true;
+      }
+    }
+    if (basesGained >= 4) runs++;
+    else newBases[basesGained - 1] = true;
+    game.bases = newBases;
+    if (runs) score(runs);
+    if (!checkBlown()) nextBatter();
+  }
+
+  function score(n) {
+    game.runs += n;
+    log(`${n} run${n > 1 ? "s" : ""} score${n > 1 ? "" : "s"}. Lead is now ${LEAD - game.runs}.`);
+  }
+
+  function checkBlown() {
+    if (game.runs >= LEAD) {
+      endGame(false);
+      return true;
+    }
+    return false;
+  }
+
+  // ---------- End of game ----------
+  function endGame(saved) {
+    game.over = true;
+    let best = null;
+    try { best = Number(localStorage.getItem("cougarCloserBest")) || null; } catch (e) {}
+
+    let bestText = "";
+    if (saved) {
+      if (best === null || game.pitchCount < best) {
+        best = game.pitchCount;
+        try { localStorage.setItem("cougarCloserBest", best); } catch (e) {}
+        bestText = "New record for your most efficient save!";
+      } else {
+        bestText = `Your most efficient save: ${best} pitches.`;
+      }
+    } else if (best !== null) {
+      bestText = `Your most efficient save: ${best} pitches.`;
+    }
+
+    document.getElementById("endTitle").textContent = saved ? "SAVE! Cougars win!" : "Blown save...";
+    document.getElementById("endText").textContent = saved
+      ? `You closed it out in ${game.pitchCount} pitches with ${game.strikeouts} strikeout${game.strikeouts === 1 ? "" : "s"}.`
+      : `The tying run scored after ${game.pitchCount} pitches. The coach is walking to the mound.`;
+    document.getElementById("endBest").textContent = bestText;
+    setTimeout(() => (document.getElementById("overlay").style.display = "flex"), 700);
+  }
+
+  // ---------- Drawing ----------
+  function showBall(spot) {
+    document.querySelectorAll(".ball").forEach((el) => el.remove());
+    const ball = document.createElement("div");
+    ball.className = "ball";
+    grid.children[spot].appendChild(ball);
+  }
+
+  function dots(count, max, cls) {
+    let html = "";
+    for (let i = 0; i < max; i++) html += `<span class="dot ${i < count ? cls : ""}"></span>`;
+    return html;
+  }
+
+  function render() {
+    const b = game.batter;
+    const scouting = document.getElementById("scoutToggle").checked;
+    [...grid.children].forEach((cell, i) => {
+      cell.classList.toggle("hot", scouting && b.hot.includes(i));
+    });
+    [...btnBox.children].forEach((btn, i) => {
+      btn.classList.toggle("active", PITCH_NAMES[i] === game.selected);
+    });
+    document.getElementById("balls").innerHTML = dots(game.balls, 3, "b");
+    document.getElementById("strikes").innerHTML = dots(game.strikes, 2, "s");
+    document.getElementById("outs").innerHTML = dots(game.outs, 2, "o");
+    ["base1", "base2", "base3"].forEach((id, i) =>
+      document.getElementById(id).classList.toggle("on", game.bases[i]));
+    document.getElementById("visScore").textContent = 2 + game.runs;
+    document.getElementById("batterName").textContent = b.name;
+    document.getElementById("batterNum").textContent = `· batting #${b.spot}`;
+    document.getElementById("powerBar").style.width = Math.round(b.power * 100) + "%";
+    document.getElementById("eyeBar").style.width = Math.round(b.discipline * 100) + "%";
+    const stamina = 1 - Math.min(game.pitchCount * 0.012, 0.35) / 0.35;
+    document.getElementById("staminaBar").style.width = Math.round(stamina * 100) + "%";
+    document.getElementById("pitchCount").textContent = game.pitchCount;
+  }
+
+  function log(text) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    const box = document.getElementById("log");
+    box.prepend(p);
+  }
+
+  // ---------- Controls ----------
+  document.getElementById("scoutToggle").addEventListener("change", render);
+  document.getElementById("againBtn").addEventListener("click", newGame);
+  document.addEventListener("keydown", (e) => {
+    const n = Number(e.key);
+    if (n >= 1 && n <= 4) selectPitch(PITCH_NAMES[n - 1]);
+  });
+
+  newGame();
+</script>
+</body>
+</html>

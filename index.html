@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hogan Hawkins | Résumé</title>
+
+  <!-- Bootstrap 5 + Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    body { background-color: #F4F6F9; font-family: "Helvetica Neue", Arial, sans-serif; }
+    .navbar-brand { font-weight: 700; color: #1F2937 !important; }
+    .profile-card { position: sticky; top: 90px; }
+    .initials {
+      width: 120px; height: 120px; border-radius: 50%;
+      background-color: #0062B8; color: #fff;
+      font-size: 2.8rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto;
+    }
+    .section-heading {
+      font-weight: 700; color: #1F2937;
+      border-bottom: 2px solid #E5E7EB;
+      padding-bottom: .5rem; margin-bottom: 1.25rem;
+    }
+    .section-heading i { color: #0062B8; }
+    /* Timeline for experience */
+    .timeline { border-left: 3px solid #0062B8; padding-left: 1.5rem; margin-left: .5rem; }
+    .timeline-item { position: relative; margin-bottom: 1.75rem; }
+    .timeline-item:last-child { margin-bottom: 0; }
+    .timeline-item::before {
+      content: ""; position: absolute; left: -2.1rem; top: .3rem;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 3px solid #0062B8;
+    }
+    .progress { height: 10px; }
+    .progress-bar { background-color: #0062B8; }
+    footer { color: #6B7280; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">Hogan Hawkins</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="topNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#summary">Summary</a></li>
+          <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
+          <li class="nav-item"><a class="nav-link" href="#education">Education</a></li>
+          <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="row g-4">
+
+      <!-- ===== LEFT: PROFILE CARD ===== -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 profile-card">
+          <div class="card-body text-center p-4">
+            <!-- Change these to your initials -->
+            <div class="initials">H</div>
+            <h3 class="mt-3 mb-0">Hogan Hawkins</h3>
+            <p class="text-muted">Information Systems · BYU</p>
+            <a href="hawkih3@byu.edu" class="btn btn-primary w-100 mb-2">
+              <i class="bi bi-envelope"></i> Email Me
+            </a>
+            
+
+      <!-- ===== RIGHT: RESUME CONTENT ===== -->
+      <div class="col-lg-8">
+
+        <!-- Summary -->
+        <div class="card shadow-sm border-0 mb-4" id="summary">
+          <div class="card-body p-4">
+            <h4 class="section-heading"><i class="bi bi-person-lines-fill"></i> Summary</h4>
+            <p class="mb-0">
+               My name is Hogan Hawkins, and I am a student at Brigham Young University. I plan to major in something in Business. I also play baseball here at BYU. I am looking for an internship in the business field, preferably in a company that is related to sports. I am a hard worker. I am willing to succeed.
+            </p>
+          </div>
+        </div>
+
+        <!-- Experience (timeline) -->
+        <div class="card shadow-sm border-0 mb-4" id="experience">
+          <div class="card-body p-4">
+            <h4 class="section-heading"><i class="bi bi-briefcase"></i> Experience</h4>
+            <div class="timeline">
+              <div class="timeline-item">
+                <h5 class="mb-0">Silverado High School</h5>
+                <small class="text-muted">High School</small>
+                <p class="mt-2 mb-0">Male Athlete of The Year 2026</p>
+              </div>
+              <div class="timeline-item">
+                <h5 class="mb-0">Starting Shortstop</h5>
+                <small class="text-muted">2022-2026</small>
+                <p class="mt-2 mb-0">Earned Player of the Year 2026</p>
+              </div>
+              <div class="timeline-item">
+                <h5 class="mb-0">Club Ball</h5>
+                <small class="text-muted">TB SoCal 2022-2026</small>
+                <p class="mt-2 mb-0">U14 and U15 Junior Olympic Champions</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="card shadow-sm border-0 mb-4" id="education">
+          <div class="card-body p-4">
+            <h4 class="section-heading"><i class="bi bi-mortarboard"></i> Education</h4>
+            <div class="d-flex justify-content-between flex-wrap">
+              <h5 class="mb-0">Brigham Young University</h5>
+              <span class="text-muted">Expected 2030</span>
+            </div>
+            <p class="mb-2">B.S. Pre-Business · GPA 3.4</p>
+            <p class="mb-0"><strong>Relevant courses:</strong> Information Systems Web Development</p>
+          </div>
+        </div>
+
+        <!-- Skills (progress bars) -->
+        <div class="card shadow-sm border-0 mb-4" id="skills">
+          <div class="card-body p-4">
+            <h4 class="section-heading"><i class="bi bi-bar-chart"></i> Skills</h4>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label>Microsoft Excel</label>
+                <div class="progress"><div class="progress-bar" style="width: 85%"></div></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>HTML &amp; CSS</label>
+                <div class="progress"><div class="progress-bar" style="width: 70%"></div></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Tableau</label>
+                <div class="progress"><div class="progress-bar" style="width: 60%"></div></div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Business</label>
+                <div class="progress"><div class="progress-bar" style="width: 75%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leadership & Awards -->
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h4 class="section-heading"><i class="bi bi-trophy"></i> Leadership &amp; Awards</h4>
+            <ul class="mb-0">
+              <li>High School Team MVP X3</li>
+              <li>Recruited to BYU Baseball Team</li>
+              <li>Love sports and business</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="text-center pb-4">
+    <small>&copy; 2026 Hogan Hawkins · Built with Bootstrap</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
